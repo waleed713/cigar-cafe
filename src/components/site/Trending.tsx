@@ -1,16 +1,25 @@
 import cigar4 from "@/assets/cigar-4.jpg";
 import cigar2 from "@/assets/cigar-2.jpg";
 import cigar1 from "@/assets/cigar-1.jpg";
+import { useCart } from "@/context/CartContext";
+import { toast } from "sonner";
 
 const trending = [
-  { rank: "01", name: "Réserve du Maître", strength: "Full-Bodied", price: 78, img: cigar4 },
-  { rank: "02", name: "Aged Habano No. VII", strength: "Medium", price: 64, img: cigar2 },
-  { rank: "03", name: "Montecristo Reserva", strength: "Full-Bodied", price: 89, img: cigar1 },
+  { id: 101, rank: "01", name: "Réserve du Maître", strength: "Full-Bodied", price: 78, img: cigar4 },
+  { id: 102, rank: "02", name: "Aged Habano No. VII", strength: "Medium", price: 64, img: cigar2 },
+  { id: 103, rank: "03", name: "Montecristo Reserva", strength: "Full-Bodied", price: 89, img: cigar1 },
 ];
 
 export const Trending = () => {
+  const { addItem } = useCart();
+
+  const handleAdd = (t: (typeof trending)[number]) => {
+    addItem({ id: t.id, name: t.name, price: t.price, img: t.img, origin: t.strength });
+    toast.success(`${t.name} added`, { description: "Sent to your humidor." });
+  };
+
   return (
-    <section id="trending" className="py-24 md:py-32 bg-charcoal/60 border-y border-border/60">
+    <section id="trending" className="py-24 md:py-32 bg-charcoal/60 border-y border-border/60 scroll-mt-24">
       <div className="container-luxe">
         <div className="text-center mb-16">
           <p className="eyebrow mb-4 flex items-center justify-center gap-3">
@@ -47,7 +56,11 @@ export const Trending = () => {
                 </p>
               </div>
               <span className="hidden md:block text-gold text-xl font-medium">${t.price}</span>
-              <button className="btn-ghost-gold !px-4 !py-3 md:!px-6">
+              <button
+                onClick={() => handleAdd(t)}
+                className="btn-ghost-gold !px-4 !py-3 md:!px-6"
+                aria-label={`Add ${t.name} to cart`}
+              >
                 <i className="fa-solid fa-bag-shopping" />
                 <span className="hidden md:inline">Add</span>
               </button>

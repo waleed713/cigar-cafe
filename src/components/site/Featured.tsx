@@ -2,6 +2,8 @@ import cigar1 from "@/assets/cigar-1.jpg";
 import cigar2 from "@/assets/cigar-2.jpg";
 import cigar3 from "@/assets/cigar-3.jpg";
 import cigar4 from "@/assets/cigar-4.jpg";
+import { useCart } from "@/context/CartContext";
+import { toast } from "sonner";
 
 const products = [
   { id: 1, name: "Montecristo Reserva", origin: "Cuba", price: 89, img: cigar1, badge: "Signature" },
@@ -11,8 +13,20 @@ const products = [
 ];
 
 export const Featured = () => {
+  const { addItem, openCart } = useCart();
+
+  const handleAdd = (p: (typeof products)[number]) => {
+    addItem({ id: p.id, name: p.name, price: p.price, img: p.img, origin: p.origin });
+    toast.success(`${p.name} added`, { description: "Sent to your humidor." });
+  };
+
+  const handleQuickView = (p: (typeof products)[number]) => {
+    handleAdd(p);
+    openCart();
+  };
+
   return (
-    <section id="featured" className="py-24 md:py-32 relative">
+    <section id="featured" className="py-24 md:py-32 relative scroll-mt-24">
       <div className="container-luxe">
         <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-16">
           <div>
@@ -23,7 +37,14 @@ export const Featured = () => {
               Selections from the <span className="italic gold-text">House Humidor.</span>
             </h2>
           </div>
-          <a href="#" className="btn-ghost-gold self-start md:self-end">
+          <a
+            href="#trending"
+            onClick={(e) => {
+              e.preventDefault();
+              document.querySelector("#trending")?.scrollIntoView({ behavior: "smooth" });
+            }}
+            className="btn-ghost-gold self-start md:self-end"
+          >
             View All <i className="fa-solid fa-arrow-right" />
           </a>
         </div>
@@ -46,6 +67,7 @@ export const Featured = () => {
                   </span>
                 )}
                 <button
+                  onClick={() => handleQuickView(p)}
                   className="absolute inset-x-4 bottom-4 btn-gold opacity-0 translate-y-4 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-500"
                   aria-label={`Quick view ${p.name}`}
                 >
@@ -60,6 +82,7 @@ export const Featured = () => {
                 <div className="flex items-center justify-between">
                   <span className="text-gold text-lg font-medium">${p.price}</span>
                   <button
+                    onClick={() => handleAdd(p)}
                     className="text-cream/60 hover:text-gold transition-colors"
                     aria-label="Add to cart"
                   >
