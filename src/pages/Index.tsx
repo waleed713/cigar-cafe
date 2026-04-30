@@ -7,6 +7,7 @@ import { Trending } from "@/components/site/Trending";
 import { Testimonials } from "@/components/site/Testimonials";
 import { Newsletter } from "@/components/site/Newsletter";
 import { Footer } from "@/components/site/Footer";
+import { CartDrawer } from "@/components/site/CartDrawer";
 
 const Index = () => {
   return (
@@ -22,6 +23,7 @@ const Index = () => {
         <Newsletter />
       </main>
       <Footer />
+      <CartDrawer />
     </div>
   );
 };
