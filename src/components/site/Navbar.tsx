@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useCart } from "@/context/CartContext";
 
 const links = [
   { label: "Shop", href: "#featured" },
@@ -11,12 +12,20 @@ const links = [
 export const Navbar = () => {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const { count, openCart } = useCart();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
     window.addEventListener("scroll", onScroll);
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+
+  const handleNav = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
+    e.preventDefault();
+    setOpen(false);
+    const el = document.querySelector(href);
+    if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
 
   return (
     <header
@@ -27,7 +36,14 @@ export const Navbar = () => {
       }`}
     >
       <div className="container-luxe flex items-center justify-between">
-        <a href="#" className="flex items-center gap-2 group">
+        <a
+          href="#top"
+          onClick={(e) => {
+            e.preventDefault();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }}
+          className="flex items-center gap-2 group"
+        >
           <span className="text-2xl font-display font-semibold tracking-wide gold-text">
             Emberleaf
           </span>
@@ -38,6 +54,7 @@ export const Navbar = () => {
             <a
               key={l.href}
               href={l.href}
+              onClick={(e) => handleNav(e, l.href)}
               className="text-xs uppercase tracking-[0.25em] text-muted-foreground hover:text-gold transition-colors"
             >
               {l.label}
@@ -52,11 +69,17 @@ export const Navbar = () => {
           <button aria-label="Account" className="hidden sm:block text-cream/80 hover:text-gold transition-colors">
             <i className="fa-regular fa-user" />
           </button>
-          <button aria-label="Cart" className="relative text-cream/80 hover:text-gold transition-colors">
+          <button
+            onClick={openCart}
+            aria-label="Cart"
+            className="relative text-cream/80 hover:text-gold transition-colors"
+          >
             <i className="fa-solid fa-bag-shopping" />
-            <span className="absolute -top-2 -right-3 text-[10px] bg-gold text-primary-foreground rounded-full w-4 h-4 flex items-center justify-center font-medium">
-              2
-            </span>
+            {count > 0 && (
+              <span className="absolute -top-2 -right-3 text-[10px] bg-gold text-primary-foreground rounded-full w-4 h-4 flex items-center justify-center font-medium">
+                {count}
+              </span>
+            )}
           </button>
           <button
             className="md:hidden text-cream"
@@ -75,7 +98,7 @@ export const Navbar = () => {
               <a
                 key={l.href}
                 href={l.href}
-                onClick={() => setOpen(false)}
+                onClick={(e) => handleNav(e, l.href)}
                 className="text-sm uppercase tracking-[0.25em] text-muted-foreground hover:text-gold"
               >
                 {l.label}
